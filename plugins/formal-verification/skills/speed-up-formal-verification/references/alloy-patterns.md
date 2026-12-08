@@ -1,6 +1,6 @@
 # Alloy の探索を速くする型
 
-Alloy は command ごとに範囲の中の例をすべて SAT ソルバーに渡す。ここにある型は、範囲と command の答えを変えずに、ソルバーが閉じる探索を減らす。
+Alloy は command ごとに範囲の中の例をすべて SAT ソルバーに渡す。ここにある型は、範囲と command の答えを変えずに、ソルバーが閉じる探索を減らす書き方である。どの変更を入れてよいか、同値をどう確かめるかの判断は、この入口の SKILL.md が持つ。
 
 ## 対称性を、位相順の fact で破る
 
@@ -10,7 +10,9 @@ Alloy は command ごとに範囲の中の例をすべて SAT ソルバーに渡
 open util/ordering[Slot]
 sig Slot {}
 sig Task in Slot { to: set Task }
-fact slotPrefix { first in Task and all t: Task - first | t.prev in Task }
+// 仕事は最初の枠から詰めて置く。Task が空でなければ prev をたどると first に着くので、
+// first in Task は書かなくても導かれる。書かないことで、仕事が 0 個の形も範囲に残る。
+fact slotPrefix { all t: Task - first | t.prev in Task }
 pred reachesAll { Task in first.*to }
 pred acyclic { no t: Task | t in t.^to }
 // 先頭から全部に着き、つながりが輪を作らない形にだけ、枠の順に沿わせる。
@@ -26,11 +28,3 @@ fact slotOrder { (reachesAll and acyclic) implies to in ^next }
 fact は、条件を満たす例にだけかかる、含意の形で書く。無条件に置くと、輪を拒む決まりだけが拒む例を探す run を足したときに、輪のある例が探索の前に消え、その決まりを誤って常に真にしても気付けない。
 
 確かめ方は二つある。command を足すたびに、その command が実際に探す式を読んで上の条件を見る。あわせて、fact を外した版を比べる版として残し、遅すぎない範囲で全 command の答えが一致することを確かめる。command、前提の pred、枠の順を読む所を変えたら、両方をやり直す。
-
-## 例を探す run は、主張に要らない sig を絞る
-
-`expect 1` の run は、主張に要らない sig を 0 や小さい数に絞ってよい。見つかった例は、範囲を広げても例のままだからである。UNSAT を期待する command の範囲は下げない。
-
-## ソルバーを測って選ぶ
-
-ソルバーは SAT か UNSAT かを変えない。同梱のソルバーでも、重い UNSAT では並列版（Plingeling を 1 スレッドで）が速く、別の command では Glucose が速いことがある。複数のソルバーを同時に走らせて早い方を使う形は、コアが少ないと全体を遅くする。どれも、そのモデル、その機械、その版での結果なので、モデルを変えたら測り直す。
