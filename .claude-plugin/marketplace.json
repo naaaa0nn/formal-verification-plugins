@@ -9,7 +9,7 @@
       "name": "formal-verification",
       "source": "./plugins/formal-verification",
       "description": "設計の問いを Alloy 6 と Quint に振り分け、モデルを書いて反例を設計へ戻す",
-      "version": "1.2.1"
+      "version": "1.3.0"
     }
   ]
 }
