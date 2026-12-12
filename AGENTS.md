@@ -1,14 +1,13 @@
-> 共通の規約は /Users/naoya-nakamoriq/Documents/Github/harness-pluginsv2/AGENTS.md にある。ここには、この repository だけの規則を置く。
+> 共通の規約は /Users/naoya-nakamori/Documents/Github/harness-pluginsv2/AGENTS.md にある。ここには、この repository だけの規則を置く。
 
 # formal-verification
 
 公開・インストール対象は package `formal-verification@formal-verification`（`./plugins/formal-verification`）一件で、公開入口は四つ、内部 skill は一つ置く。
 
-- `choose-formal-method` は、問いを形式検証するか、するなら Alloy 6 と Quint のどちらで確かめるかを、問いが「ありえない形」か「ありえない順序」かで決める。三つの問い（同時に動く主体、メッセージの届き方、数値の進み方）による振り分け、両方にまたがる題材の分け方、Alloy を先に渡す順序は、この入口だけが持つ。集約の数では振り分けない。
-- `verify-with-alloy` は、データの関係の不変条件と、一つのもののライフサイクルを Alloy 6 で確かめる。`verify-with-quint` は、同時実行、届き方、数値の進み方、長い実行を Quint で確かめる。どちらも、問いが自分の側に無いと分かったら `choose-formal-method` へ返し、振り分けを書き直さない。
-- Alloy で確かめた不変条件を Quint へ持ち越す。持ち越し方（抽象化の度合いと、同じ形を二重にモデル化しないこと）と、一歩を実装の確定の単位に合わせることは `verify-with-quint` が持つ。
+- `choose-formal-method` は、業務の決まり、永続化、両者の対応について、問題と守る性質から形式検証の要否と問いごとの手法を決める。複数の検査の順序は問いの依存関係で決める。
+- `verify-with-alloy` と `verify-with-quint` は、それぞれの道具でモデルを書いて検証する。手法を見直すときは `choose-formal-method` へ返す。Quint の一歩を実装の確定単位に合わせる判断は `verify-with-quint` が持つ。
 - `speed-up-formal-verification` は、遅い検証を、範囲、検査の集合、期待、決まりの式を変えずに速くする。同値の確かめ方と、前と後の測り方はこの入口だけが持つ。
-- 二つの検証の入口が共有する、確かめる性質を資料から導くこと、緑の疑い方、反例の三つの分類（写し間違い、資料の書き漏れ、トレードオフ）と分類ごとの返り値、未決の返し方、報告の形は、内部 skill `interpret-model-results` が持つ。
+- 二つの検証の入口が共有する、性質の根拠、業務と永続化の対応、空振りと活性の判断、反例の分類と報告は、内部 skill `interpret-model-results` が持つ。
 - どの入口も、利用者に尋ねない。答えで結論が変わる点に当たったら、論点、具体例、選択肢、推奨と理由を一組にした未決を返して止まる。対話でも非対話でも同じ形で終わるためである。ほかの plugin の名前と、その skill の名前は書かない。
 
 Alloy の書き方、反例の読み方、ドメインモデリングとのつなぎ方は、書籍『形式手法によるドメインモデリングの入門と応用』に根拠を置く。Quint の文法、検査器、コマンドは、公式の文書と実物の `--help` で確かめたことだけを書き、版を添える。案件固有の名前、パス、決まりを、規約や判断例の正解にしない。
