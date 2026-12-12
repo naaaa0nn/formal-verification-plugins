@@ -36,7 +36,7 @@ run staysUnderPremisePremise { noDuplicate and reachesCancelAfterConfirm } for 3
 
 - 前提は `always` で列の全体に書く。`always` の無い前提は最初の時点しか縛らず、何も除かない。
 - 全期間の環境の約束を仮定するなら `(always A) implies (always P)`、各時点で条件が成り立ったときの義務なら `always (A implies P)` と書く。二つは除く反例が違う。
-- 前提だけを満たす run（`run { noDuplicate }`）では足りない。行いが一度も起きない、のような強すぎる前提は、満たす列はあっても確かめたい場面に届かない。前提と、確かめたい行いや場面を、一つの run で同時に求める。
+- この例では `staysUnderPremisePremise` の一つの run で、配送の前提と、確定後に取消へ届く場面を同時に満たす。
 
 ## 分割で生まれる空振り
 
